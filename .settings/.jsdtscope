@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry excluding="assets/js/dataTables/jquery.dataTables.js|assets/js/jquery-ui.js|assets/js/jquery-ui.min.js|assets/js/jquery.min.js|assets/js/moment.min.js|assets/js/morris/raphael-2.1.0.min.js|jcrop/js/jquery.min.js|js/jquery-1.6.4.min.js|js/jquery-ui.js|js/jquery-ui/jquery-1.11.3.min.js|js/table/jquery.dataTables.min.js" kind="src" path="WebContent"/>
+	<classpathentry kind="con" path="org.eclipse.wst.jsdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="con" path="org.eclipse.wst.jsdt.launching.WebProject">
+		<attributes>
+			<attribute name="hide" value="true"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="con" path="org.eclipse.wst.jsdt.launching.baseBrowserLibrary"/>
+	<classpathentry kind="output" path=""/>
+</classpath>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+	"-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+	"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+	<session-factory>
+		<property name="hibernate.connection.driver_class">com.mysql.jdbc.Driver</property>
+		<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/flyer_test?zeroDateTimeBehavior=convertToNull</property>
+		<property name="hibernate.connection.username">root</property>
+		<property name="hibernate.connection.password">root</property>
+		<property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+		<property name="show_sql">true</property>
+		<property name="format_sql">true</property>
+		<property name="hibernate.connection.pool_size">10</property>
+		<property name="hibernate.current_session_context_class">thread</property>
+		
+       <!-- =========================Mapping classes============================= -->
+       
+		<mapping class="com.admin.seller.bean.Seller" />
+		<mapping class="com.admin.seller.bean.Payment" />
+		
+		<mapping class="com.admin.category.bean.Category" />
+		
+		<mapping class="com.admin.flyer.bean.Flyer" />
+		<mapping class="com.admin.flyer.bean.FlyerCategory" />
+		
+		<mapping class="com.admin.item.bean.Item" />
+		<mapping class="com.admin.promotion.bean.Promotion" />
+		<mapping class="com.admin.device.bean.Device" />
+	</session-factory>
+</hibernate-configuration>

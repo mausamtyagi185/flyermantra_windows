@@ -1,0 +1,917 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.3//EN"
+    "http://struts.apache.org/dtds/struts-2.3.dtd">
+
+		<struts>
+			 <constant name="struts.devMode" value="true" />
+		     <constant name="struts.multipart.maxSize" value="10485760"/>
+			 <package name="default" extends="struts-default,json-default">
+	
+	<!-- ###############################(Custom Interceptors)############################## -->	
+		
+		<interceptors>
+           <interceptor class="com.user.action.ValidateUserLoginInterceptorAction" name="loginInterceptor"/>
+           <interceptor-stack name="loginStack">
+                   <interceptor-ref name="loginInterceptor"/>
+                   <interceptor-ref name="defaultStack"/>
+           </interceptor-stack>
+           <interceptor class="com.user.action.ValidateSellerInterceptorAction" name="validateSellerInterceptor"/>
+           <interceptor-stack name="validateSellerStack">
+                   <interceptor-ref name="validateSellerInterceptor"/>
+                   <interceptor-ref name="defaultStack"/>
+           </interceptor-stack>
+        </interceptors>
+    		     
+	 <!-- ###############################(Exception Handling)############################## -->	 
+		
+			 <global-results>
+			    <result name="error">error.jsp</result>
+			    <result name="loginFail">error.jsp</result>
+			    <result name="duePayment">payment_due.jsp</result>
+			    <result name="expiredSeller">subscription_expire.jsp</result> 
+			 </global-results> 
+			      
+			 <global-exception-mappings>
+                <exception-mapping exception="java.lang.Exception" result="error"/>
+                <exception-mapping exception="java.lang.Error" result="error"/>
+             </global-exception-mappings>   
+	    
+      <!-- ###############################(User Authentication Portion)############################## -->
+       
+        <action name="login" class="com.user.action.GetSavedUserInfoAction">
+		   <result name="success">login.jsp</result>
+		</action>
+        
+		<action name="LoginUser" class="com.user.action.LoginAction">
+		    <result name="admin" type="chain">viewflyer</result>
+		    <result name="seller">seller_home.jsp</result>
+		</action>
+
+		<action name="LogoutAction" class="com.user.action.LoginAction" method="logout">
+		   <result name="success">index.jsp</result>
+		</action>
+		
+	 <!-- ###############################(Admin Portion)############################## -->
+		
+	 <!-- ================================Seller Registration================================================ -->
+		
+		<action name="registerSeller">
+			<interceptor-ref name="loginStack"/>
+			<result>admin/register.jsp</result>
+		</action>
+		
+		<action name="checkDuplicateEmail" class="com.admin.seller.action.CheckDuplicateEmailAction">
+		   <interceptor-ref name="loginStack" />
+		   <result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+		<action name="register" class="com.admin.seller.action.RegisterSeller">
+			<interceptor-ref name="loginStack" />
+			 <interceptor-ref name="fileUpload">  
+                <param name="maximumSize">10485760</param>  
+                  <param name="allowedTypes">  
+                    image/png,image/gif,image/jpeg,image/pjpeg  
+                                </param>  
+            </interceptor-ref>  
+            <interceptor-ref name="defaultStack"></interceptor-ref>   		
+			<result name="success" type="chain">getSellerRegistrationDetails</result>
+			<result name="input">admin/register.jsp</result>
+		</action>
+		<action name="getSellerRegistrationDetails" class="com.admin.seller.action.GetSellerDetailsAction"> 
+ 		   <interceptor-ref name="loginStack" />
+ 		   <result>admin/registration-details.jsp</result> 
+ 		</action>
+		
+	  <!-- ================================Update Information================================================ -->	
+		
+		<action name="update">
+		    <interceptor-ref name="loginStack" />
+		    <result>admin/seller_info_search.jsp</result>
+		</action>
+		
+		<action name="getSellerInfoById" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsById">
+           <interceptor-ref name="loginStack" /> 
+           <result name="success">
+		       admin/seller_info_search.jsp
+		   </result>
+        </action>
+       
+		<action name="getSellerInfoByByContactNo" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByContactNo">
+          <interceptor-ref name="loginStack" />
+          <result name="success">
+		       admin/seller_info_search.jsp
+		   </result>
+       </action>
+       
+      <action name="getSellerInfoByByName" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByName">
+         <interceptor-ref name="loginStack" />
+          <result name="success">admin/seller_info_search.jsp</result>
+	  </action> 
+		
+      
+		<action name="updateSellerInfo" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsById">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">admin/updateinfo.jsp</result>
+		</action>
+		
+       
+		<action name="updateInfo" class="com.admin.seller.action.UpdateSellerInfo">
+		    <interceptor-ref name="loginStack" />
+		    <interceptor-ref name="fileUpload">  
+                <param name="maximumSize">10485760</param>  
+                  <param name="allowedTypes">  
+                    image/png,image/gif,image/jpeg,image/pjpeg  
+                                </param>  
+            </interceptor-ref>  
+            <interceptor-ref name="defaultStack"></interceptor-ref>  
+		    <result name="success">admin/update-details.jsp</result>
+       </action>
+		
+      <!-- ================================Payment Update================================================ -->
+      
+      	<action name="updatepayment">
+      	    <interceptor-ref name="loginStack" />
+      	    <result>admin/seller_payment_info_search.jsp</result>
+		</action>
+		<action name="updatepaymentById" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsById">
+           <interceptor-ref name="loginStack" />
+           <result name="success">
+		       admin/seller_payment_info_search.jsp
+		   </result>
+       </action>
+       
+		<action name="updatepaymentByContactNo" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByContactNo">
+          <interceptor-ref name="loginStack" />
+          <result name="success">
+		       admin/seller_payment_info_search.jsp
+		   </result>
+       </action>
+       
+       <action name="updatepaymentByName" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByName">
+          <interceptor-ref name="loginStack" />
+          <result name="success">admin/seller_payment_info_search.jsp</result>
+		</action> 
+		
+		<action name="updateSellerPaymentInfo" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerPaymentDetailById">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">admin/updatepayment.jsp</result>
+		</action>
+		
+		<action name="updatePaymentInfo" class="com.admin.seller.action.UpdatePaymentInfoAction">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">admin/update-details.jsp</result>
+        </action>
+		
+       <!-- ================================Add Category================================================ -->
+		
+		<action name="addCategory" class="com.admin.category.action.CategoryAction" method="addCategory">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success" type="chain">getcategory</result>
+        </action>
+        
+		
+       <action name="deleteCategory" class="com.admin.category.action.CategoryAction" method="deleteCategory">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success" type="chain">getcategory</result>
+       </action>
+		
+		<action name="getcategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<result>admin/addcategory.jsp</result>
+		</action>
+		
+		
+       <!-- ================================Flyer Upload================================================ -->
+      
+      
+		<action name="uploadflyer">
+		   <interceptor-ref name="loginStack" />
+		   <result>admin/seller_search.jsp</result>
+		</action>
+	
+		
+		<action name="getSellerById" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsById">
+           <interceptor-ref name="loginStack" />
+           <result name="success">
+		       admin/seller_search.jsp
+		   </result>
+       </action>
+       
+		<action name="getSellerByContactNo" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByContactNo">
+          <interceptor-ref name="loginStack" />
+          <result name="success">
+		       admin/seller_search.jsp
+		   </result>
+       </action>
+       
+        <action name="getSellerByName" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsByName">
+          <interceptor-ref name="loginStack" />
+          <result name="success">admin/seller_search.jsp</result>
+		</action> 
+	 
+        <action name="uploadSellerFlyer" class="com.admin.seller.action.GetSellerDetailsAction" method="getSellerDetailsById">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success" type="chain">getAllUploadedFlyers</result>
+		</action>
+		<action name="getAllUploadedFlyers" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">getAllCategory</result>
+		</action>
+		<action name="getAllCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result>admin/uploadflyer.jsp</result>
+		</action>
+		
+		 <action name="uploadflyerdetails" class="com.admin.flyer.action.UploadFlyerAction">
+		    <interceptor-ref name="loginStack" />
+		    <interceptor-ref name="fileUpload">  
+                <param name="maximumSize">10485760</param>  
+                  <param name="allowedTypes">  
+                          image/png,image/gif,image/jpeg,image/pjpeg  
+                  </param>  
+            </interceptor-ref>  
+            <interceptor-ref name="defaultStack"></interceptor-ref>  
+		  <result name="success">admin/createthumbnail.jsp</result>
+        </action>
+		 
+        <action name="saveThumbnail" class="com.admin.flyer.action.UploadFlyerAction" method="saveThumbnail">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success" type="chain">getUploadedFlyer</result>
+		</action>
+		
+        <action name="saveFullSizeThumbnail" class="com.admin.flyer.action.UploadFlyerAction" method="saveFullSizeThumbnail">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success" type="chain">getUploadedFlyer</result>
+		</action>	
+        
+        <action name="getUploadedFlyer" class="com.admin.flyer.action.GetUploadedFlyerAction">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">cropFlyer</result>
+		</action>
+        
+        <action name="cropFlyer">
+			<interceptor-ref name="loginStack" />
+			<result>admin/crop-flyer.jsp</result>
+		</action>
+		
+        <action name="saveCroppedImage" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/cropflyer.jsp</result>
+		</action>
+        
+		<action name="saveFullSizeCroppedImage" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/fullsize_cropflyer.jsp</result>
+		</action>
+			
+		<action name="deleteCroppedImage" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack"/>
+			<result>admin/cropflyer.jsp</result>
+		</action>
+		
+		<action name="deleteFullSizeCroppedImage" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack"/>
+			<result>admin/fullsize_cropflyer.jsp</result>
+		</action>
+
+        <action name="uploadNew" class="com.admin.item.action.SaveItemAction">
+		   <interceptor-ref name="loginStack" />
+		   <result>admin/uploadNewFlyer.jsp</result>
+		</action>
+		
+        
+        <action name="cropSellerFlyer">
+			<interceptor-ref name="loginStack" />
+			<result>admin/crop-seller-flyer.jsp</result>
+		</action>
+	
+        
+        
+        <action name="getSellerFlyerInfo" class="com.admin.flyer.action.GetFlyerInfoAction" method="getFlyerInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <result name="success" type="chain">getSellerFlyerCategory</result>
+		</action>
+		<action name="getSellerFlyerCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<result>admin/updatesellerflyer.jsp</result>
+		</action>
+		
+		<action name="updatesellerflyerdetails" class="com.admin.flyer.action.UpdateSellerFlyerAction" method="updateSellerFlyer">
+			<interceptor-ref name="loginStack" />
+			<result>admin/uploadNewSellerFlyer.jsp</result>
+		</action>
+		
+		<action name="deleteSellerFlyer" class="com.admin.flyer.action.DeleteSellerFlyerAction" method="deleteSellerFlyer">
+			<interceptor-ref name="loginStack" />
+			<result>admin/uploadNewSellerFlyer.jsp</result>
+		</action>
+       
+		
+   <!-- ================================View Flyers================================================ -->
+		
+		<action name="viewflyer" class="com.admin.seller.action.GetSellerDetailsAction">
+		     <interceptor-ref name="loginStack" />
+		     <result name="success" type="chain">allFlyers</result>
+		</action>
+		<action name="allFlyers" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">category</result>
+		</action>
+		<action name="category" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">admin/viewflyer.jsp</result>
+        </action>
+		
+		
+		<action name="getFlyerDetails" class="com.admin.flyer.action.GetFlyerDetailAction">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+		<action name="getFlyerInfo" class="com.admin.flyer.action.GetFlyerInfoAction" method="getFlyerInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <result name="success" type="chain">getFlyerCategory</result>
+		</action>
+		<action name="getFlyerCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<result>admin/updateflyer.jsp</result>
+		</action>
+		
+		<action name="updateflyerdetails" class="com.admin.flyer.action.UpdateFlyerAction" method="updateFlyer">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewflyer</result>
+		</action>
+		
+		<action name="deleteFlyer" class="com.admin.flyer.action.DeleteFlyerAction" method="deleteFlyer">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewflyer</result>
+		</action>
+		
+     <!-- ================================Save Cropped Image================================================ -->
+		
+		<action name="cropImage">
+			<interceptor-ref name="loginStack" />
+			<result>admin/crop-images.jsp</result>
+		</action>
+		
+		
+		<action name="saveCroppedItem" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/cropimages.jsp</result>
+		</action>
+		
+		<action name="backToFlyers" class="com.admin.flyer.action.UpdateFlyerAction" method="getFlyerDetails">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewflyer</result>
+		</action>
+		
+		<action name="saveFullSizeCroppedItem" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/fullsize_cropimages.jsp</result>
+		</action>
+			
+		<action name="deleteCroppedItem" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack" />
+			<result>admin/cropimages.jsp</result>
+		</action>
+		
+		<action name="deleteFullSizeCroppedItem" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack" />
+			<result>admin/fullsize_cropimages.jsp</result>
+		</action>
+		
+		<!-- ================================View Items================================================ -->
+		
+		
+		<action name="viewitem" class="com.admin.seller.action.GetSellerDetailsAction">
+		     <interceptor-ref name="loginStack" />
+		     <result name="success" type="chain">allFlyer</result>
+		</action>
+		<action name="allFlyer" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">allItems</result>
+		</action>
+		<action name="allItems" class="com.admin.item.action.GetItemDetailAction" method="getAllItems">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">allCategory</result>
+		</action>
+		<action name="allCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">admin/viewitem.jsp</result>
+        </action>
+	
+		
+		<action name="getItemDetails" class="com.admin.item.action.GetItemDetailAction">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+			
+		
+		<action name="getItemInfo" class="com.admin.item.action.GetItemInfoAction" method="getItemInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <result name="success">admin/updateitem.jsp</result>
+		</action>
+		
+		<action name="updateitemdetails" class="com.admin.item.action.UpdateItemAction" method="updateItem">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewitem</result>
+		</action>
+		
+		<action name="deleteItem" class="com.admin.item.action.DeleteItemAction" method="deleteItem">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewitem</result>
+		</action>
+		
+    <!-- ================================ Promotion ================================================ -->
+		
+		<action name="promotionAction" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllFlyers">
+		     <interceptor-ref name="loginStack" />
+		     <result>admin/add_promotion_form.jsp</result>
+		</action>
+		<action name="Promotion" class="com.admin.promotion.action.PromotionAction">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">promotionAction</result>
+		</action>
+		
+		<action name="viewPromotion">
+			<interceptor-ref name="loginStack" />
+			<result>admin/viewpromotion.jsp</result>
+		</action>
+		
+		<action name="gePromotionDetailList" class="com.admin.promotion.action.PromotionAction" method="getAllPromotion">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+		<action name="getPromotionInfo" class="com.admin.promotion.action.GetPromotionInfoAction" method="getPromotionInfo">
+			<interceptor-ref name="loginStack" />
+			<result>admin/re_send_promotion.jsp</result>
+		</action>
+		<action name="reSendPromotion" class="com.admin.promotion.action.UpdatePromotionAction" method="updatePromotion">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewPromotion</result>
+		</action>
+		
+		<action name="deletePromotion" class="com.admin.promotion.action.DeletePromotionAction" method="deletePromotion">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">viewPromotion</result>
+		</action>
+    
+	 <!-- ================================ View Reports ================================================ -->
+	    
+	     <action name="userReport" class="com.admin.report.action.GetAndroidUserDetailsAction"> 
+			<interceptor-ref name="loginStack" />
+			<result>admin/user_report.jsp</result>
+		 </action>
+		 <action name="sellerReport" class="com.admin.report.action.GetSellerReportAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/seller_report.jsp</result>
+		 </action>
+		 <action name="paymentReport" class="com.admin.seller.action.GetSellerDetailsAction">
+			<interceptor-ref name="loginStack" />
+			<result>admin/payment_report.jsp</result>
+		 </action>
+
+
+	    <action name="getSellerReport" class="com.admin.report.action.SearchSellerAction"> 
+			<interceptor-ref name="loginStack" />
+			<result type="chain">sellerReport</result>
+		</action>
+		<action name="getSellerPaymentReportById" class="com.admin.report.action.GetSellerPaymentReportAction" method="getSellerPaymentById">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">paymentReport</result>
+		</action>
+		<action name="getSellerPaymentReportByStatus" class="com.admin.report.action.GetSellerPaymentReportAction" method="getSellerPaymentByStatus">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">paymentReport</result>
+		</action>
+		<action name="getSellerPaymentReportByPaymentDate" class="com.admin.report.action.GetSellerPaymentReportAction" method="getSellerPaymentByPaymentDate">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">paymentReport</result>
+		</action>
+		
+		
+		<action name="getAllUserReport" class="com.admin.report.action.GetAndroidUserDetailsAction" method="getAndroidUserDetailsByPostalCode">
+			<interceptor-ref name="loginStack" />
+			<result type="chain">userReport</result>
+		</action>
+       
+ 	 <!-- ###############################(Seller Portion)############################## -->
+ 	
+ 	<!-- ================================New User Registration================================================ -->
+ 	
+		<action name="NewUser" class="com.user.action.NewUserAction">
+			<interceptor-ref name="loginStack" /> 		
+			<result name="success">login.jsp</result>
+			<result name="error">success.jsp</result> 
+		</action>
+	
+      <!-- ================================Seller Registration================================================ -->
+		
+		<action name="SellerRegisterAction">
+			<interceptor-ref name="loginStack" />
+			<result>seller_registration_form.jsp</result>
+		</action>
+		
+		<action name="SellerRegister" class="com.admin.seller.action.UpdateSellerInfo" method="updateSellerDetail">
+        <interceptor-ref name="loginStack" />
+		<result name="success" type="chain">getSellerPageDetails</result>
+	    <result name="input">error.jsp</result>
+		</action>
+				
+	
+		<action name="getSellerPageDetails" class="com.admin.seller.action.GetSellerDetailsAction"> 
+ 		   <interceptor-ref name="loginStack" />
+ 		   <result name="success">seller_registration_form.jsp</result> 
+	</action>
+	
+		
+	
+      <!-- ================================Seller Update Information================================================ -->	
+		
+		
+		<action name="ChangePassword">
+			<interceptor-ref name="loginStack" />
+			<result>change_password.jsp</result>
+		</action>
+		
+		
+		<action name="ChangePasswordAction" class="com.user.action.ChangePasswordAction">
+			<interceptor-ref name="loginStack" />
+			<result>change_password.jsp</result>
+		</action>
+		
+	
+		
+ 	<!-- ================================Seller Request Payment================================================ -->
+
+        <action name="RequestPaymentAction">
+			<interceptor-ref name="loginStack" />
+			<result>request_payment.jsp</result>
+		</action>
+		<action name="RequestPayment" class="com.admin.seller.action.UpdatePaymentInfoAction" method="paymentRequest">
+			<interceptor-ref name="loginStack" />
+			<result name="success">request_payment.jsp</result>
+			
+			<result name="error">error.jsp</result>
+		</action>
+		
+		
+		<action name="ViewPaymentAction" class="com.admin.report.action.GetSellerPaymentReportAction" method="getPaymentDetail">
+			<interceptor-ref name="loginStack" />
+			<result>payment_detail.jsp</result>
+		</action>
+		
+	
+
+
+		
+     		
+      <!-- ================================Seller Flyer Upload================================================ -->
+            
+		<action name="SellerUploadFlyer" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack"/>
+		   <interceptor-ref name="validateSellerStack"/>
+		   <result type="chain">getAllSellerUploadedFlyers</result>
+		</action>
+		<action name="getAllSellerUploadedFlyers" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllSellerFlyers">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result name="success">seller_uploadflyer.jsp</result>
+		</action>
+	
+		 <action name="uploadsellerflyerdetails" class="com.admin.flyer.action.UploadFlyerAction">
+		    <interceptor-ref name="loginStack" />
+		    <interceptor-ref name="validateSellerStack"/>
+		    <interceptor-ref name="fileUpload">  
+                <param name="maximumSize">10485760</param>  
+                  <param name="allowedTypes">  
+                    image/png,image/gif,image/jpeg,image/pjpeg  
+                  </param>  
+            </interceptor-ref>  
+            <interceptor-ref name="defaultStack"></interceptor-ref>  
+		  <result name="success">seller_createthumbnail.jsp</result>
+       </action>
+		 
+        <action name="saveThumbnailSeller" class="com.admin.flyer.action.UploadFlyerAction" method="saveThumbnail">
+		  <interceptor-ref name="loginStack" />
+		  <interceptor-ref name="validateSellerStack"/>
+		  <result name="success" type="chain">getUploadedSellerFlyer</result>
+		</action>
+		
+        <action name="saveFullSizeThumbnailSeller" class="com.admin.flyer.action.UploadFlyerAction" method="saveFullSizeThumbnail">
+		   <interceptor-ref name="loginStack" />
+		   <interceptor-ref name="validateSellerStack"/>
+		   <result name="success" type="chain">getUploadedSellerFlyer</result>
+		</action>	
+		
+        
+        <action name="getUploadedSellerFlyer" class="com.admin.flyer.action.GetUploadedFlyerAction">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>crop-merchant-flyer.jsp</result>
+		</action>
+        
+        <action name="saveSellerCroppedImage" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>cropmerchantflyer.jsp</result>
+		</action>
+        
+		<action name="saveSellerFullSizeCroppedImage" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>fullsize-cropmerchantflyer.jsp</result>
+		</action>
+			
+		<action name="deleteSellerCroppedImage" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack"/>
+			<interceptor-ref name="validateSellerStack"/>
+			<result>cropmerchantflyer.jsp</result>
+		</action>
+		
+		<action name="deleteSellerFullSizeCroppedImage" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack"/>
+			<interceptor-ref name="validateSellerStack"/>
+			<result>fullsize-cropmerchantflyer.jsp</result>
+		</action>
+
+        <action name="sellerUploadNew" class="com.admin.item.action.SaveItemAction">
+		   <interceptor-ref name="loginStack" />
+		   <interceptor-ref name="validateSellerStack"/>
+		   <result type="chain">SellerUploadFlyer</result>
+		</action>
+		
+        
+        <action name="cropMerchantFlyer">
+			<interceptor-ref name="loginStack"/>
+			<interceptor-ref name="validateSellerStack"/>
+			<result>crop_seller_flyer.jsp</result>
+		</action>
+	
+        
+        
+        <action name="getMerchantFlyerInfo" class="com.admin.flyer.action.GetFlyerInfoAction" method="getFlyerInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <interceptor-ref name="validateSellerStack"/>
+		     <result name="success" type="chain">getMerchantFlyerCategory</result>
+		</action>
+		<action name="getMerchantFlyerCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>updatemerchantflyer.jsp</result>
+		</action>
+		
+		<action name="updatemerchantflyerdetails" class="com.admin.flyer.action.UpdateSellerFlyerAction" method="updateSellerFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">SellerUploadFlyer</result>
+		</action>
+		
+		<action name="deleteMerchantFlyer" class="com.admin.flyer.action.DeleteSellerFlyerAction" method="deleteSellerFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">SellerUploadFlyer</result>
+		</action>
+		
+		<!-- ================================Seller View Flyer================================================ -->
+	   
+		<action name="viewsellerflyer" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllSellerFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">flyercategory</result>
+		</action>
+		
+		<action name="flyercategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">seller_viewflyer.jsp</result>
+        </action>
+		
+		
+		<action name="getSellerFlyerDetails" class="com.admin.flyer.action.GetFlyerDetailAction">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+		<action name="getMerchantFlyerInfoDetails" class="com.admin.flyer.action.GetFlyerInfoAction" method="getFlyerInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <interceptor-ref name="validateSellerStack"/>
+		     <result name="success" type="chain">getMerchantFlyerCategoryList</result>
+		</action>
+		<action name="getMerchantFlyerCategoryList" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>updatemerchantflyerinfo.jsp</result>
+		</action>
+		
+		<action name="updatemerchantflyerinfodetails" class="com.admin.flyer.action.UpdateFlyerAction" method="updateFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewsellerflyer</result>
+		</action>
+		
+		<action name="deleteMerchantFlyerDetails" class="com.admin.flyer.action.DeleteFlyerAction" method="deleteFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewsellerflyer</result>
+		</action>
+		
+	<!-- ================================Seller View Flyer================================================ -->
+	   
+		<action name="viewsellerflyer" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllSellerFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">flyercategory</result>
+		</action>
+		
+		<action name="flyercategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">seller_viewflyer.jsp</result>
+        </action>
+		
+		
+		<action name="getSellerFlyerDetails" class="com.admin.flyer.action.GetFlyerDetailAction">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+		<action name="getMerchantFlyerInfoDetails" class="com.admin.flyer.action.GetFlyerInfoAction" method="getFlyerInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <interceptor-ref name="validateSellerStack"/>
+		     <result name="success" type="chain">getMerchantFlyerCategoryList</result>
+		</action>
+		<action name="getMerchantFlyerCategoryList" class="com.admin.category.action.CategoryAction" method="getCategories">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>updatemerchantflyerinfo.jsp</result>
+		</action>
+		
+		<action name="updatemerchantflyerinfodetails" class="com.admin.flyer.action.UpdateFlyerAction" method="updateFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewsellerflyer</result>
+		</action>
+		
+		<action name="deleteMerchantFlyerDetails" class="com.admin.flyer.action.DeleteFlyerAction" method="deleteFlyer">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewsellerflyer</result>
+		</action>
+	
+		<!-- ================================Seller Save Cropped Image================================================ -->
+		
+		<action name="cropMerchantImage">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>seller-crop-images.jsp</result>
+		</action>
+		
+		
+		<action name="saveMerchantCroppedItem" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>seller-cropimages.jsp</result>
+		</action>
+		
+		<action name="backToMerchantFlyers" class="com.admin.flyer.action.UpdateFlyerAction" method="getFlyerDetails">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewsellerflyer</result>
+		</action>
+		
+		<action name="saveMerchantFullSizeCroppedItem" class="com.admin.item.action.SaveItemAction">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>seller_fullsize_cropimages.jsp</result>
+		</action>
+			
+		<action name="deleteMerchantCroppedItem" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>seller-cropimages.jsp</result>
+		</action>
+		
+		<action name="deleteMerchantFullSizeCroppedItem" class="com.admin.item.action.SaveItemAction" method="deleteCroppedItem">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result>seller_fullsize_cropimages.jsp</result>
+		</action>
+		
+		<!-- ================================Seller View Items================================================ -->
+		
+		<action name="viewselleritem" class="com.admin.flyer.action.GetFlyerDetailAction" method="getAllSellerFlyers">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">allSellerItems</result>
+		</action>
+		<action name="allSellerItems" class="com.admin.item.action.GetItemDetailAction" method="getAllSellerItems">
+			<interceptor-ref name="loginStack" />
+			<result name="success" type="chain">allSellerCategory</result>
+		</action>
+		<action name="allSellerCategory" class="com.admin.category.action.CategoryAction" method="getCategories">
+		   <interceptor-ref name="loginStack" />
+		   <result name="success">seller_viewitem.jsp</result>
+        </action>
+	
+		
+		<action name="getMerchantItemDetails" class="com.admin.item.action.GetItemDetailAction">
+			<interceptor-ref name="loginStack" />
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+			
+		
+		<action name="getMerchantItemInfo" class="com.admin.item.action.GetItemInfoAction" method="getItemInfo"> 
+		     <interceptor-ref name="loginStack" />
+		     <interceptor-ref name="validateSellerStack"/>
+		     <result name="success">seller_updateitem.jsp</result>
+		</action>
+		
+		<action name="updatemerchantitemdetails" class="com.admin.item.action.UpdateItemAction" method="updateItem">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewselleritem</result>
+		</action>
+		
+		<action name="deleteMerchantItem" class="com.admin.item.action.DeleteItemAction" method="deleteItem">
+			<interceptor-ref name="loginStack" />
+			<interceptor-ref name="validateSellerStack"/>
+			<result type="chain">viewselleritem</result>
+		</action>
+		<!-- ###############################(Android APIs Portion)############################## -->
+		
+		<action name="getFlyerList" class="com.android.api.action.GetFlyerList">
+			<result  name="success" type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+<!-- 		    <result type="stream" name="error"> -->
+<!--      <param name="contentType">text/html</param> -->
+<!--      <param name="inputName">inputStream</param> -->
+<!--    </result> -->
+<!--    	    <result type="stream" name="success"> -->
+<!--      <param name="contentType">text/html</param> -->
+<!--      <param name="inputName">inputStream</param> -->
+<!--    </result> -->
+		</action>
+		
+
+   <action name="getCategoryList" class="com.android.api.action.GetCategories">
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		   
+   
+		</action>
+	    
+    <action name="getSellerDetailList" class="com.android.api.action.GetSellerDetails">
+			<result type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+ 	<action name="getItemList" class="com.android.api.action.GetItemList">
+			<result  name="success" type="json">
+		        <param name="excludeNullProperties">true</param>
+		        <param name="noCache">true</param>
+		   </result>
+		</action>
+		
+ 	
+ 	<action name="GetDeviceDetail" class="com.android.api.action.GetDeviceDetail">
+		 <result type="stream" name="success">
+     <param name="contentType">text/html</param>
+     <param name="inputName">inputStream</param>
+   </result>
+   
+   <result type="stream" name="error">
+     <param name="contentType">text/html</param>
+     <param name="inputName">inputStream</param>
+   </result>
+		</action>
+               
+ 	   <!-- ================================================================================== -->
+ 	   
+	</package>
+		
+</struts>
